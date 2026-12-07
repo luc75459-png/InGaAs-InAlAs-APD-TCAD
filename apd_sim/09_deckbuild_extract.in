@@ -1,0 +1,38 @@
+# ==============================================================================
+# 09_deckbuild_extract.in : Optional DeckBuild Cutline Extraction Deck
+# Run inside DeckBuild AFTER 01-05 finish if you also want clean .dat cutlines.
+# (Note: analyze_and_plot.py parses .str natively even without running this file!)
+# ==============================================================================
+
+# 1. Lateral E-field along 88 nm M-layer midpoint (y = 1.644 um) at -21 V
+extract init infile="A_21V.str"
+extract name="A_M_efield" curve(x, impurity="E Field" material="InAlAs" y.val=1.644) outfile="cut_A_efield_M.dat"
+
+extract init infile="B_21V.str"
+extract name="B_M_efield" curve(x, impurity="E Field" material="InAlAs" y.val=1.644) outfile="cut_B_efield_M.dat"
+
+extract init infile="C_21V.str"
+extract name="C_M_efield" curve(x, impurity="E Field" material="InAlAs" y.val=1.644) outfile="cut_C_efield_M.dat"
+
+# 2. Structure C lateral E-field along UID InGaAs absorber midpoint (y = 1.265 um)
+extract name="C_abs_efield" curve(x, impurity="E Field" material="InGaAs" y.val=1.265) outfile="cut_C_efield_abs.dat"
+
+# 3. Structure A vertical 1D profiles at r = 0.5 um (0 V and -21 V)
+extract init infile="A_0V.str"
+extract name="A0_Ec" curve(depth, impurity="Conduction Band Energy" material="All" x.val=0.5) outfile="cut_A_0V_Ec.dat"
+extract name="A0_Ev" curve(depth, impurity="Valence Band Energy"    material="All" x.val=0.5) outfile="cut_A_0V_Ev.dat"
+
+extract init infile="A_21V.str"
+extract name="A21_Ec"     curve(depth, impurity="Conduction Band Energy" material="All" x.val=0.5) outfile="cut_A_21V_Ec.dat"
+extract name="A21_Ev"     curve(depth, impurity="Valence Band Energy"    material="All" x.val=0.5) outfile="cut_A_21V_Ev.dat"
+extract name="A21_E"      curve(depth, impurity="E Field"                material="All" x.val=0.5) outfile="cut_A_21V_E.dat"
+extract name="A21_n"      curve(depth, impurity="Electron Conc"          material="All" x.val=0.5) outfile="cut_A_21V_n.dat"
+extract name="A21_p"      curve(depth, impurity="Hole Conc"              material="All" x.val=0.5) outfile="cut_A_21V_p.dat"
+extract name="A21_impact" curve(depth, impurity="Impact Gen Rate"        material="All" x.val=0.5) outfile="cut_A_21V_impact.dat"
+
+extract init infile="A_photo_21V.str"
+extract name="Ap21_phot"  curve(depth, impurity="Photogen"               material="All" x.val=0.5) outfile="cut_A_photo_21V_photogen.dat"
+extract name="Ap21_n"     curve(depth, impurity="Electron Conc"          material="All" x.val=0.5) outfile="cut_A_photo_21V_n.dat"
+extract name="Ap21_p"     curve(depth, impurity="Hole Conc"              material="All" x.val=0.5) outfile="cut_A_photo_21V_p.dat"
+
+quit

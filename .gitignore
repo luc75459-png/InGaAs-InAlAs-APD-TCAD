@@ -1,0 +1,17 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Silvaco temporary/heavy outputs (keep scripts & figures)
+apd_sim/*.out
+apd_sim/*.tmp
+apd_sim/slide_previews/
+
+# Local slide render previews
+slides/previews/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
