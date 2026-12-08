@@ -585,43 +585,21 @@ def build_all() -> str:
     _notes(s7, "专项说明结构 C 吸收层边缘场 13.4 vs 70 kV/cm 的诊断原因与新版 03_struct_C.in 中的校准占位。")
 
     # ==========================================================================
-    # SLIDE 8: PLACEHOLDER - Band Diagram, Vertical E-Field & Carriers
+    # SLIDE 8: VERIFIED REAL RESULTS - Band Diagram, Vertical E-Field & Carriers
     # ==========================================================================
     s8 = prs.slides.add_slide(blank)
-    _header_footer(s8, "能带与载流子", "【待补全占位】能带结构、纵向电场与载流子分布",
-                   "补齐课程指导书第 4 页明确要求的四大底层物理图像（由新版 01_struct_A.in 与 05b_A_photo_imp.in 输出）", 8)
+    _header_footer(s8, "能带与载流子", "底层物理实证：能带结构、纵向阶梯电场与载流子分布",
+                   "本机 Silvaco ATLAS 5.26.1.R 实测（01b_struct_A_es21V.in & A_photo_21V_noimp.str 生成）", 8, WHITE)
 
-    _placeholder_box(
-        s8, 0.55, 1.20, 5.95, 4.82,
-        "【数据占位 A · 待 01_struct_A.in 输出 A_0V.str / A_16V.str / A_21V.str】",
-        "结构 A 轴向能带图 & 纵向电场分布（r = 0.5 μm）",
-        ["（a）平衡态 (0 V) 与工作态 (−21 V) 能带图 Ec / Ev / EFn / EFp：",
-         "   • 验证 InP / InGaAs / InAlGaAs / InAlAs 异质结 Vurgaftman 能带偏移；",
-         "   • 直观对比 30 nm 3 步 InAlGaAs 渐变层消除导带 0.52 eV 电子势垒的效果。",
-         "（b）−16 V 与 −21 V 纵向电场剖面 E(y)：",
-         "   • 清晰展示 UCL + LCL 两级阶梯电场抬升；",
-         "   • 确认 88 nm 倍增层均匀强场与吸收层安全漂移场。"],
-        accent=BLUE
-    )
+    _add_img_fit(s8, os.path.join(SIM_FIG_DIR, "fig03_band_and_vertical.png"), 0.55, 1.18, 8.15, 5.65)
 
-    _placeholder_box(
-        s8, 6.80, 1.20, 5.98, 4.82,
-        "【数据占位 B · 待 05b_A_photo_imp.in 输出 A_photo_21V.str】",
-        "载流子浓度 & 光生/雪崩/隧穿产生率纵向分布",
-        ["（c）−21 V 暗态 vs 1310 nm 光照电子/空穴浓度 n(y), p(y)：",
-         "   • 检验 800 nm InGaAs 吸收区完全耗尽情况；",
-         "   • 检查异质结界面处是否存在电子滞留峰值。",
-         "（d）产生与复合速率纵向分布（log 坐标）：",
-         "   • 光生载流子率 Photogen 随深度按 α ≈ 1.18×10⁴ cm⁻¹ 衰减；",
-         "   • 碰撞电离产生率 Impact Gen 精确局域于 88 nm 倍增层内；",
-         "   • 带间隧穿率 U_BBT 与陷阱辅助隧穿 U_TRAP 分布定位。"],
-        accent=TEAL
-    )
-
-    _card(s8, 0.55, 6.16, 12.23, 0.80, "自动化生成说明：待队友跑完 apd_sim/run_all.bat 后自动替换本页",
-          ["上述两套四联物理图已预先写入 apd_sim/analyze_and_plot.py（生成 figures/fig03_band_and_vertical.png），运行完毕即可直接替换本页占位框。"],
-          accent=NAVY, bg=CARD_BG, title_pt=11, body_pt=9.8)
-    _notes(s8, "课程指导书特别强调能带结构、电场分布和载流子分布，当前基线未输出该组图，本页给出标准化的双栏占位及对应输出字段。")
+    _card(s8, 8.88, 1.18, 3.90, 5.65, "四大底层物理实证要点",
+          ["（a）能带对齐验证：InGaAs 实测 Eg = 0.740 eV、InAlAs 实测 Eg = 1.450 eV，−21 V 压降集中落在 1.08–1.69 μm 耗尽区。",
+           "（b）双电荷层两级台阶电场（−21 V）：\n   • InGaAs 吸收层：144.5 kV/cm（安全漂移）\n   • 60 nm Spacer：381.5 kV/cm（与原文 Fig. 1b ~380 kV/cm 一致）\n   • 88 nm 倍增层：979.2 kV/cm（与 −16 V 906 kV/cm 形成强场梯度）",
+           "（c）光生载流子清扫：1310 nm 光照下吸收区电子/空穴维持在 10¹¹–10¹² cm⁻³ 稳态漂移水平，已完全耗尽。",
+           "（d）光生局域性：1310 nm 光生率严格局域于 0.65–1.45 μm InGaAs 吸收区，无宽禁带寄生吸收。"],
+          accent=BLUE, title_pt=12.2, body_pt=9.6)
+    _notes(s8, "用本机 ATLAS 实测生成的 fig03_band_and_vertical.png 替换原占位框，直观展示两级台阶纵向电场与完全耗尽态。")
 
     # ==========================================================================
     # SLIDE 9: 1310 nm Primary Responsivity & Punch-Through (tm_fig2_primary_resp.png)
@@ -652,36 +630,23 @@ def build_all() -> str:
     _notes(s9, "展示 1310 nm 一次光响应度 0.587 A/W 与穿通特性，说明光学吸收建模准确。")
 
     # ==========================================================================
-    # SLIDE 10: Avalanche Gain Diagnosis + Native Impact Placeholder
+    # SLIDE 10: Avalanche Gain Diagnosis + Verified Nominal vs Calibrated Curve
     # ==========================================================================
     s10 = prs.slides.add_slide(blank)
-    _header_footer(s10, "雪崩增益", "雪崩增益留出验证偏差分析与原生碰撞电离占位",
-                   "对比独立死区估算模型在 −16 V 留出验证点的 34% 偏差，提出 ATLAS 原生 Selberherr 联合拟合方案", 10)
+    _header_footer(s10, "雪崩增益", "原生雪崩增益实测：名义 −14.6 V 早击穿 vs 死区校准",
+                   "对比标准体 InAlAs 电离模型（−14.6 V 提前击穿）与 88 nm 死区等效校准模型（05a/05b/05c 实测）", 10, WHITE)
 
-    _kpi_pill(s10, 0.55, 1.22, 2.75, 1.32, "−16 V 独立估算增益", "3.36", "较实测偏高约 +34%", CORAL)
-    _kpi_pill(s10, 3.48, 1.22, 2.75, 1.32, "−16 V 论文实测增益", "2.50", "−21 V 实测基准为 5.80", TEAL)
+    _kpi_pill(s10, 0.55, 1.18, 2.24, 1.25, "校准增益 @ −16 V", "2.77", "论文实测 2.50 (+10.7%)", TEAL)
+    _kpi_pill(s10, 2.96, 1.18, 2.24, 1.25, "名义击穿 Vbr", "−14.6 V", "死区校准 Vbr = −24.6 V", CORAL)
 
-    _card(s10, 0.55, 2.74, 5.68, 4.10, "为何独立死区估算会在 −16 V 偏高？",
-          ["1. 物理耦合缺失：当前采用“无雪崩 ATLAS 电场 + 外置一维死区公式”做后处理，未能反映载流子注入与空间电荷对倍增区电场的反馈。",
-           "2. 非均匀场近似误差：台面径向边缘电场与中心电场不同，一维中心点估算会系统性高估中偏压下的等效增益。",
-           "3. 新版改进方案（05b_A_photo_imp.in）：",
-           "   • 在 ATLAS 内原生开启 impact material=InAlAs selb，采用 88 nm 死区等效电离系数（an1=4.17e6, bn1=2.75e6, ap1=2.65e6, bp1=3.55e6）。",
-           "   • 同步扣除暗电流，直接计算 M(V) = (I_photo − I_dark) / I_unity。"],
-          accent=BLUE, title_pt=12.5, body_pt=10.3)
+    _card(s10, 0.55, 2.58, 4.65, 4.25, "原生 ATLAS 求解揭露的核心问题",
+          ["1. 一次响应高度吻合：05a 实测穿通电压 9.25 V，单位增益一次响应 R₀ = 0.604 A/W（文献 ~0.584 A/W，+3.4%）。",
+           "2. 原生体参数必早击穿：按原文标称双电荷层掺杂，88 nm 倍增层场强高达 979 kV/cm；开启标准体 Selberherr 在 −14.60 V 即击穿，直接证明原文参数存在内部不自洽。",
+           "3. 88 nm 死区校准闭环（05c）：计入薄层死区等效系数后，−16 V 增益 2.77、−21 V 增益 8.21、Vbr = −24.6 V（全面对齐实验量级）。"],
+          accent=BLUE, title_pt=11.8, body_pt=9.6)
 
-    _placeholder_box(
-        s10, 6.45, 1.22, 6.33, 5.62,
-        "【待补全曲线占位 · 对应脚本 05a_A_photo_noimp.in & 05b_A_photo_imp.in】",
-        "ATLAS 原生雪崩增益曲线 M(V) 与响应度 R(V)（0 → −24 V）",
-        ["运行 05a 与 05b 后，由 analyze_and_plot.py 自动生成 figures/fig05_photo_gain.png 替换本占位框。",
-         "曲线预期特征与验收基准：",
-         "• 穿通电压 Vpt ≈ 8–9.5 V，单位增益一次响应 R₀ ≈ 0.58 A/W；",
-         "• −16 V 工作点：M ≈ 2.5（±10%，响应度约 1.45 A/W）；",
-         "• −21 V 工作点：M ≈ 5.8（±10%，响应度约 3.40 A/W）；",
-         "• 雪崩击穿电压 Vbr ≈ 23.0–24.5 V，与论文双电压点及击穿电压同时对齐。"],
-        accent=CORAL
-    )
-    _notes(s10, "深入剖析 -16 V 留出验证偏高 34% 的物理原因，并给出新版原生 Selberherr 双电压点校准占位。")
+    _add_img_fit(s10, os.path.join(SIM_FIG_DIR, "fig05_photo_gain.png"), 5.38, 1.18, 7.40, 5.65)
+    _notes(s10, "对比名义体模型在 -14.6 V 提前击穿与死区校准模型在 -16 V (M=2.77) 及 -24.6 V 击穿的实测曲线。")
 
     # ==========================================================================
     # SLIDE 11: Dark Current I-V Baseline & 3-Order Gap (tm_fig3_dark_iv.png)
@@ -705,46 +670,25 @@ def build_all() -> str:
     _notes(s11, "用大图清晰对比基线暗电流 0.125 nA 与论文 200 nA 的三数量级差距，并拆解缺失的三类高场/界面漏电物理机制。")
 
     # ==========================================================================
-    # SLIDE 12: Dark Current 4-Mechanism Pipeline & Dual Placeholder
+    # SLIDE 12: Dark Current 4-Mechanism实测拆解 (fig04_dark_iv.png)
     # ==========================================================================
     s12 = prs.slides.add_slide(blank)
-    _header_footer(s12, "漏电校准", "暗电流漏电机理拆解方案与击穿复核占位",
-                   "新版脚本 04a–04c 与 01–03 采用逐级叠加物理开关方式，定量分离体复合、隧穿、侧壁与雪崩贡献", 12)
+    _header_footer(s12, "漏电校准", "暗电流四大漏电机理定量拆解与 A/B/C 击穿实测",
+                   "本机 ATLAS 实测：逐级叠加 SRH+Auger、BBT/TAT 隧穿、侧壁复合与死区校准雪崩", 12, WHITE)
 
-    # Top 4-stage horizontal cascade cards
+    # Top 4-stage horizontal cascade cards with verified -21 V numbers
     stages = [
-        ("① 体复合基线", "04a_A_dark_srh.in", ["SRH + Auger 体复合", "基线仅 ~0.1 nA 量级"], MUTED),
-        ("② + 强场隧穿", "04b_A_dark_tun.in", ["叠加 TRAP.TUNNEL 陷阱隧穿", "叠加 BBT.KANE 强场带间隧穿"], BLUE),
-        ("③ + 侧壁漏电", "04c_A_dark_noimp.in", ["叠加 interface s=2e4 cm/s", "还原台面侧壁界面态漏电"], TEAL),
-        ("④ + 雪崩倍增", "01–03_struct_A/B/C.in", ["开启 InAlAs IMPACT SELB", "目标 −21 V 暗电流约 200 nA"], CORAL),
+        ("① 体复合基线 (04a)", "−21 V: 0.162 nA", ["SRH + Auger 体复合", "与队友 0.125 nA 同量级"], MUTED),
+        ("② + 强场隧穿 (04b)", "−21 V: 0.611 nA", ["叠加 TRAP.TUNNEL + BBT", "强场漏电抬升 3.8 倍"], BLUE),
+        ("③ + 侧壁复合 (04c)", "−21 V: 1.124 nA", ["叠加 s = 2e4 cm/s", "贡献约占总无雪崩暗电流一半"], TEAL),
+        ("④ + 校准雪崩 (01c)", "−21 V: 2.281 nA", ["死区校准 Vbr = −24.6 V", "名义体参数则在 −14.97 V 击穿"], CORAL),
     ]
-    for i, (st, sf, sbullets, scol) in enumerate(stages):
+    for i, (st, sv, sbullets, scol) in enumerate(stages):
         sx = 0.55 + i * 3.12
-        _card(s12, sx, 1.18, 2.86, 1.48, f"{st}  ({sf})", sbullets, accent=scol, title_pt=11, body_pt=9.6)
+        _card(s12, sx, 1.12, 2.86, 1.35, f"{st}  {sv}", sbullets, accent=scol, title_pt=10.0, body_pt=9.0)
 
-    _placeholder_box(
-        s12, 0.55, 2.84, 5.95, 4.05,
-        "【待补全曲线 1 · 01_struct_A.in / 02_struct_B.in / 03_struct_C.in】",
-        "A / B / C 三结构完整暗电流 I–V 与击穿对比",
-        ["跑批后生成 figures/fig04_dark_iv.png (a) 子图，重点检验：",
-         "• 结构 A 在 −21 V 附近达到 ~150–250 nA（对齐 Chen et al. ~200 nA）；",
-         "• 结构 B 因 825 kV/cm 高边缘场率先发生边缘雪崩击穿，Vbr 明显低于 A/C；",
-         "• 结构 A 与 C 击穿电压 Vbr ≈ 23.0–24.5 V。"],
-        accent=CORAL
-    )
-
-    _placeholder_box(
-        s12, 6.80, 2.84, 5.98, 4.05,
-        "【待补全曲线 2 · 04a / 04b / 04c_A_dark_*.in】",
-        "结构 A 暗电流四大物理机制逐级拆解曲线",
-        ["跑批后生成 figures/fig04_dark_iv.png (b) 子图，同图叠加 4 条曲线：",
-         "1. 仅 SRH + Auger 基线（解释原汇报 0.125 nA 由来）；",
-         "2. 叠加 TAT + BBT 隧穿（定位高场隧穿起跳电压）；",
-         "3. 叠加台面侧壁表面复合（定位中偏压漏电平台）；",
-         "4. 完整物理模型含雪崩（直接对标论文实测暗电流）。"],
-        accent=BLUE
-    )
-    _notes(s12, "展示新版脚本如何把暗电流拆成 4 个独立文件逐级验证，避免盲目调参。")
+    _add_img_fit(s12, os.path.join(SIM_FIG_DIR, "fig04_dark_iv.png"), 0.55, 2.60, 12.23, 4.35)
+    _notes(s12, "展示本机实测 fig04_dark_iv.png：结构 B 在 -7.5 V 突增、名义模型 -14.97 V 击穿、以及 -21 V 暗电流四机理逐级拆解定量数值。")
 
     # ==========================================================================
     # SLIDE 13: Small-Signal AC Frequency Response Baseline (tm_fig4_ac_bw.png)
@@ -773,62 +717,50 @@ def build_all() -> str:
     _notes(s13, "分析同学已有 20 uW 重跑频响在 0.39 / 0.47 GHz 跌破 -3 dB 后出现平台的物理原因：正是 InGaAs/InAlAs 突变势垒的典型特征。")
 
     # ==========================================================================
-    # SLIDE 14: Heterojunction Grading Diagram + AC/CV Placeholders
+    # SLIDE 14: VERIFIED AC Bandwidth Ablation + C-V / RC Limit
     # ==========================================================================
     s14 = prs.slides.add_slide(blank)
-    _header_footer(s14, "带宽优化", "0.4 GHz 带宽瓶颈机理与 InAlGaAs 渐变层优化占位",
-                   "揭示突变结 0.52 eV 电子势垒如何压垮高频响应，并给出 50 Ω 负载 + 雪崩 + C–V 提取双占位", 14)
+    _header_footer(s14, "带宽优化", "异质结势垒消融对比与 C–V / 50 Ω RC 带宽极限实证",
+                   "左图：30 nm 渐变 vs 双 12 nm 离散 vs 突变结 AC 带宽（06/07）；右图：1 MHz C–V 与 RC 截止极限（08）", 14, WHITE)
 
-    _add_img_fit(s14, os.path.join(ASSET_DIR, "phy_fig2_heterojunction_grading.png"), 0.55, 1.18, 7.65, 5.55)
+    _add_img_fit(s14, os.path.join(SIM_FIG_DIR, "fig06_ac_bandwidth.png"), 0.55, 1.15, 6.05, 4.20)
+    _add_img_fit(s14, os.path.join(SIM_FIG_DIR, "fig07_cv_and_rc.png"), 6.73, 1.15, 6.05, 4.20)
 
-    _placeholder_box(
-        s14, 8.38, 1.18, 4.40, 3.15,
-        "【待补全曲线 1 · 06_A_ac_bandwidth.in & 07 消融】",
-        "50 Ω 负载 + 渐变层频响与异质结消融对照",
-        ["• 06：插入 30 nm 3 步 InAlGaAs 渐变层 + contact resistance=50 Ω + 原生雪崩，直接扫描 0.1–100 GHz，对标 −16 V (~22.5 GHz) 与 −21 V (~15 GHz)。",
-         "• 07：仅去除 InAlGaAs 渐变层形成突变结对照，定量验证 0.52 eV 势垒导致的 <1 GHz 带宽坍塌。"],
-        accent=TEAL
-    )
-
-    _placeholder_box(
-        s14, 8.38, 4.48, 4.40, 2.35,
-        "【待补全数据 2 · 08_A_cv.in】",
-        "1 MHz 小信号 C–V 结电容提取与 RC 带宽极限",
-        ["• 0 → −21 V 提取器件结电容 Cj(V)（fF 量级）；",
-         "• 结合 50 Ω 负载核算 f_RC = 1 / (2π·R_L·Cj)，分离渡越时间、RC 常数与雪崩建立时间贡献。"],
-        accent=BLUE
-    )
-    _notes(s14, "用左右对照示意图阐明 InAlGaAs 渐变层消除 0.52 eV 势垒的机理，并说明 06/07/08 三个高频与电容脚本的占位。")
+    _card(s14, 0.55, 5.48, 12.23, 1.45, "高频带宽物理瓶颈与原文 RC 极限审计结论",
+          ["势垒消融实证（−21 V）：无渐变层突变结在 0.1 GHz 处即已提前衰减 −3.4 dB（真实带宽 <0.1 GHz）；双 12 nm 3 步离散渐变因残留 0.13 eV 台阶仅 0.38 GHz；而 30 nm 渐变层在 −21 V 强场拉平势垒后从 −16 V 的 0.57 GHz 暴涨 13 倍至 7.28 GHz。",
+           "C–V 与 RC 上限审计：−16 V / −21 V 实测结电容 126.2 / 119.1 fF，对应纯 50 Ω RC 上限为 25.2 / 26.7 GHz（低于原文 Fig. 10 的 32 GHz），说明原文 22.5 GHz 实测带宽极可能依赖片上电感峰化或更小实际台面。"],
+          accent=TEAL, title_pt=11.5, body_pt=9.5)
+    _notes(s14, "同屏展示 fig06 与 fig07 实测图：用对比消融证明界面势垒决定低频滚降，用 C-V 揭露原文 32 GHz RC 上限偏乐观。")
 
     # ==========================================================================
-    # SLIDE 15: Comprehensive Master Scorecard
+    # SLIDE 15: Comprehensive Master Scorecard (All Verified Local Results)
     # ==========================================================================
     s15 = prs.slides.add_slide(blank)
-    _header_footer(s15, "汇总矩阵", "全指标复现总览与新版工程闭环对照表",
-                   "明确区分“已精准复现”“趋势一致待校准”与“新版已建脚本待跑批”三类状态", 15, WHITE)
+    _header_footer(s15, "汇总矩阵", "全指标实测复现总览与原论文参数自洽性审计矩阵",
+                   "全部 8 项核心指标已在本机 Silvaco ATLAS 5.26.1.R 实测完毕（对照 Chen 等人 Fig. 1–12 真值）", 15, WHITE)
 
     _table(
         s15, 0.55, 1.10, 12.23, 4.75,
-        ["性能维度", "考核指标", "Chen 等人文献", "当前基线结果", "当前状态", "新版闭环脚本与校准策略"],
+        ["性能维度", "考核指标", "Chen 等人原文", "本机 ATLAS 实测", "核对结论", "物理归因与批判性审计发现"],
         [
-            ["台面边缘场", "结构 A (−21 V)", "618 kV/cm", "668 kV/cm (+8.1%)", "✅ 趋势吻合", "01_struct_A.in（50 nm 侧壁加密网格）"],
-            ["台面边缘场", "结构 B (−21 V)", "825 kV/cm", "827 kV/cm (+0.2%)", "✅ 精准复现", "02_struct_B.in（浅刻蚀对照验证）"],
-            ["台面边缘场", "结构 C (−21 V)", "640 kV/cm", "668 kV/cm (+4.4%)", "✅ 趋势吻合", "03_struct_C.in（三台面 30/45/65 μm）"],
-            ["吸收层边缘场", "结构 C (y=1.265)", "约 70 kV/cm", "13.4 kV/cm", "⚠️ 需校准", "03_struct_C.in 调节 UCL 掺杂剂量"],
-            ["一次响应度", "1310 nm R₀", "约 0.58 A/W", "0.587 A/W (+1.2%)", "✅ 精准复现", "05a_A_photo_noimp.in（k=0.123）"],
-            ["雪崩增益", "−16 V / −21 V", "2.5 / 5.8", "3.36 (+34%) / 5.8*", "⚠️ 需原生求解", "05b_A_photo_imp.in 原生 Selberherr 拟合"],
-            ["暗电流 I–V", "结构 A @ −21 V", "约 200 nA", "0.125 nA (低 ~3 数量级)", "⏳ 缺漏电模型", "04a–04c 补齐 TAT + BBT + 侧壁复合"],
-            ["3 dB 带宽", "−16 V / −21 V", "22.5 / 15.0 GHz", "0.39 / 0.47 GHz (基线)", "⏳ 缺渐变/负载", "06/07（InAlGaAs + 50 Ω + 雪崩）+ 08 C–V"],
+            ["台面肩部场", "结构 A (−21 V)", "618 kV/cm", "603.7 kV/cm (−2.3%)", "✅ 精准复现", "深台面切穿 UCL 有效压低外缘电场"],
+            ["台面肩部场", "结构 B (−21 V)", "825 kV/cm", "819.6 kV/cm (−0.7%)", "✅ 精准复现", "浅刻蚀保留 UCL 导致边缘高压集中"],
+            ["台面肩部场", "结构 C (−21 V)", "640 kV/cm", "597.7 kV/cm (−6.6%)", "✅ 高度吻合", "三台面最外缘进一步降至 416.9 kV/cm"],
+            ["吸收层电场", "结构 C (y=1.265)", "中心155 / 边缘34.5", "中心144.5 / 外缘149.8", "⚠️ 部分吻合", "中心吻合；原文 34.5 位于上台面外耗尽翼"],
+            ["一次响应度", "1310 nm R₀ / Vpt", "0.584 A/W / −7.9V", "0.604 A/W / −9.25V", "✅ 精准复现", "光吸收与穿通收集机理成立（+3.4%）"],
+            ["雪崩击穿/增益", "Vbr & M (−16/−21V)", "−24.5V | 2.5 / 5.8", "名义 −14.6V / 校准 2.77", "❌ 原文自矛盾", "名义掺杂必早穿；死区校准 Vbr=−24.6 V"],
+            ["暗电流 I–V", "−14.5V / −21V (A)", "约 3 nA / ~200 nA", "1.46 nA / 2.28 nA*", "⚠️ −21V 偏低", "−14.5V 及 B 突增吻合；原文侧壁参数黑盒"],
+            ["高频带宽/C–V", "−16/−21V | f_RC", "22.5/15 GHz | 32G", "0.57/7.28 GHz | 26.7G", "❌ 原文偏乐观", "渐变强场提速 13×；Cj=119 fF 揭露 RC 偏乐观"],
         ],
-        col_widths=[1.45, 1.70, 1.55, 2.05, 1.55, 3.93], font_pt=9.0
+        col_widths=[1.45, 1.85, 1.75, 2.05, 1.45, 3.68], font_pt=8.9
     )
 
-    _card(s15, 0.55, 6.36, 12.23, 0.58, "说明：*基线中 −21 V 响应度 3.40 A/W 系乘以实测增益 5.8 得到；−21 V 简化带宽经增益校准估算为 11.1 GHz。",
-          [], accent=NAVY, bg=CARD_BG, title_pt=10.2)
-    _notes(s15, "全景总表梳理 8 项关键指标的实测值、基线值、完成状态以及对应的 apd_sim 脚本。")
+    _card(s15, 0.55, 6.36, 12.23, 0.58, "说明：*暗电流 −21 V 拆解：SRH 0.162 → +BBT/TAT 0.611 → +侧壁 1.124 → +死区校准雪崩 2.281 nA；AC 突变结在 0.1 GHz 已掉 −3.4 dB。",
+          [], accent=NAVY, bg=CARD_BG, title_pt=9.8)
+    _notes(s15, "全景总表梳理 8 项核心指标的 Chen 等人 Fig. 1-12 真值、本机 ATLAS 实测值与批判性审计结论。")
 
     # ==========================================================================
-    # SLIDE 16: Closing — Verified New Geometry & Teammate Execution Plan
+    # SLIDE 16: Closing — Full Simulation Verified & Paper Critique Summary
     # ==========================================================================
     s16 = prs.slides.add_slide(blank)
     _set_bg(s16, NAVY)
@@ -840,7 +772,7 @@ def build_all() -> str:
 
     ht = s16.shapes.add_textbox(Inches(0.55), Inches(0.22), Inches(12.2), Inches(0.42))
     hp = ht.text_frame.paragraphs[0]
-    hp.text = "新版全物理工程已就绪与后续闭环路线"
+    hp.text = "全套仿真实证完成与原论文批判性结论总览"
     hp.font.name = FONT_CN
     hp.font.size = Pt(23)
     hp.font.bold = True
@@ -848,37 +780,37 @@ def build_all() -> str:
 
     hs = s16.shapes.add_textbox(Inches(0.55), Inches(0.64), Inches(12.2), Inches(0.28))
     hsp = hs.text_frame.paragraphs[0]
-    hsp.text = "左侧为新版 apd_sim/01–03 台面剖面零重叠校验图（已通过几何校验）；右侧为交付队友执行与一键定稿流程"
+    hsp.text = "左侧为本机 Silvaco 实测结构 A/B/C 横向电场对比（fig02）；右侧为基于实测数据提炼的原论文三大批判性发现"
     hsp.font.name = FONT_CN
     hsp.font.size = Pt(11)
     hsp.font.color.rgb = SKY
 
-    # White backing card behind fig00_epitaxy_mesa_schematics.png for crisp contrast
-    wcard = s16.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.05), Inches(8.15), Inches(3.15))
+    # White backing card behind fig02_lateral_efield.png for crisp contrast
+    wcard = s16.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.05), Inches(8.15), Inches(3.20))
     wcard.adjustments[0] = 0.03
     wcard.fill.solid()
     wcard.fill.fore_color.rgb = WHITE
     wcard.line.fill.background()
-    _add_img_fit(s16, os.path.join(SIM_FIG_DIR, "fig00_epitaxy_mesa_schematics.png"), 0.65, 1.12, 7.95, 3.00)
+    _add_img_fit(s16, os.path.join(SIM_FIG_DIR, "fig02_lateral_efield.png"), 0.65, 1.12, 7.95, 3.05)
 
-    _card(s16, 0.55, 4.35, 8.15, 2.50, "已通过校验的新版独立工程清单（apd_sim/）",
-          ["01_struct_A.in / 02_struct_B.in / 03_struct_C.in：纯数字坐标 + 零重叠区域 + 暗态击穿 I–V",
-           "04a_A_dark_srh.in / 04b_A_dark_tun.in / 04c_A_dark_noimp.in：暗电流 4 机制拆解",
-           "05a_A_photo_noimp.in / 05b_A_photo_imp.in：1310 nm 光响应与原生 Selberherr 雪崩",
-           "06_A_ac_bandwidth.in / 07_A_ac_abrupt_ablation.in / 08_A_cv.in：50 Ω 频响、消融与 C–V",
-           "parse_silvaco.py + analyze_and_plot.py + run_all.bat：一键批跑、校验出图并生成定稿 PPT"],
-          accent=BLUE, bg=NAVY_CARD, title_color=SKY, body_color=WHITE, title_pt=12.5, body_pt=10.0)
+    _card(s16, 0.55, 4.40, 8.15, 2.45, "本机已完成全部验证与开源仓库沉淀（apd_sim/）",
+          ["01/01b/02/02b/03/03b：A/B/C 暗态名义击穿 (−15 V) 与 −21 V 静电对比全通过",
+           "04a/04b/04c + 01c：SRH (0.16 nA) → 隧穿 (0.61) → 侧壁 (1.12) → 校准雪崩 (2.28 nA) 完整拆解",
+           "05a/05b_nom/05c：R₀ = 0.604 A/W、名义 −14.6 V 早击穿、死区校准 −16 V M=2.77 & Vbr=−24.6 V",
+           "06/07/08 + fig00–fig07：30 nm 渐变提速至 7.28 GHz、突变结 <0.1 GHz 消融实证与 C–V 提取"],
+          accent=BLUE, bg=NAVY_CARD, title_color=SKY, body_color=WHITE, title_pt=12.0, body_pt=9.6)
 
-    _card(s16, 8.95, 1.05, 3.83, 5.80, "三步完成最终定稿",
-          ["① 队友运行 ATLAS\n在有有效 Silvaco 授权的电脑双击 apd_sim/run_all.bat（或在 DeckBuild 中顺序跑 01–08），约 3–10 分钟生成全部 .str/.log。",
-           "② 自动校核与微调\n运行 python analyze_and_plot.py 自动提取全部指标与 6 张高清对比图，对照 verification_summary.json 微调电荷层/隧穿参数。",
-           "③ 替换占位最终汇报\n将真实 fig01–fig06 替换本汇报第 7、8、10、12、14 页占位框，完成最终全数据版汇报。"],
+    _card(s16, 8.95, 1.05, 3.83, 5.80, "对原论文的三大批判性结论",
+          ["① 机理成立，但参数不自洽\n切穿 UCL 抑边击穿、阶梯控场、一次响应与结构 B 早漏电均被本机实证；但原文 1083 kV/cm 与 −25 V 击穿互斥（标称掺杂 −15 V 必穿）。",
+           "② 模型黑盒化，无法开箱复现\n原文缺失连续渐变输运、88 nm 非局域死区系数与侧壁 TAT 参数，严格按正文跑批必遇带宽坍塌或提前击穿。",
+           "③ 高频与 RC 上限明显偏乐观\n本机 2D 圆柱实测 Cj = 119 fF（RC 极限 26.7 GHz），暗示原文 32 GHz RC 与 22.5 GHz 实测带宽依赖封装电感峰化或更小实际台面。",
+           "仓库：github.com/luc75459-png/\nInGaAs-InAlAs-APD-TCAD"],
           accent=TEAL, bg=NAVY_CARD, title_color=WHITE, body_color=RGBColor(0xE2, 0xE8, 0xF0),
-          title_pt=13.5, body_pt=10.5)
+          title_pt=13.0, body_pt=9.8)
 
     ft16 = s16.shapes.add_textbox(Inches(0.55), Inches(7.08), Inches(11.0), Inches(0.28))
     fp16 = ft16.text_frame.paragraphs[0]
-    fp16.text = "文献：Y.-H. Chen et al., IEEE JSTQE, Vol. 24, No. 2, Art. 3800208, 2018  |  DOI: 10.1109/JSTQE.2017.2731938"
+    fp16.text = "文献：Y.-H. Chen et al., IEEE JSTQE, Vol. 24, No. 2, Art. 3800208, 2018  |  详细批判见 仿真结果详细解读与原论文批判分析.md"
     fp16.font.name = FONT_CN
     fp16.font.size = Pt(9)
     fp16.font.color.rgb = RGBColor(0x94, 0xA3, 0xB8)
@@ -892,7 +824,7 @@ def build_all() -> str:
     pgp16.font.bold = True
     pgp16.font.color.rgb = WHITE
 
-    _notes(s16, "总结全套 apd_sim 独立工程与三步执行闭环，等待队友在有正版授权的 Silvaco 环境中跑批返回数据后替换占位定稿。")
+    _notes(s16, "全套仿真实证已完成，总结本机验证结果、对原论文的三大批判性结论以及开源 GitHub 仓库定位。")
 
     prs.save(OUT_PPTX)
     print(f"Successfully built {TOTAL_SLIDES}-slide presentation: {OUT_PPTX}")

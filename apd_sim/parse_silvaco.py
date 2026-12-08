@@ -32,7 +32,7 @@ SSF_LOG_QTY_MAP: Dict[int, str] = {
     4020: "available_photocurrent",
 }
 
-# Verified Silvaco SSF 2.0 nodal quantity IDs commonly emitted in .str files
+# Verified Silvaco SSF 2.0 nodal quantity IDs emitted by ATLAS 5.26.1.R in .str files
 SSF_STR_QTY_MAP: Dict[int, str] = {
     1: "potential",
     2: "conduction_band",
@@ -60,11 +60,39 @@ SSF_STR_QTY_MAP: Dict[int, str] = {
     36: "opt_intens",
     37: "u_bbt",
     38: "u_trap",
-    71: "efield",
+    # ATLAS 5.26.1.R SSF 2.0 IDs verified against A_photo_21V_noimp.str
+    69: "acceptor",
+    71: "total_doping",
+    72: "donor",
+    78: "bandgap",
+    79: "affinity",
+    83: "conduction_band",
+    101: "e_velocity",
+    102: "h_velocity",
+    103: "potential",
+    106: "photogen",
+    107: "e_mobility",
+    108: "h_mobility",
+    111: "electron_conc",
+    112: "hole_conc",
+    114: "valence_band",
+    120: "efield",
+    121: "efield_x",
+    124: "impact_gen",
+    143: "e_mobility_alt",
+    145: "h_mobility_alt",
+    149: "doping",
+    208: "efield_y",
+    210: "qfp",
+    211: "qfn",
     501: "conduction_band",
     502: "valence_band",
     503: "qfn",
     504: "qfp",
+    616: "recombination",
+    617: "u_srh",
+    619: "u_bbt",
+    621: "u_auger",
 }
 
 
@@ -352,7 +380,8 @@ def parse_str(filepath: str) -> SilvacoStructure:
     regions: Dict[int, str] = {}
     sol_qids: List[int] = []
     sol_rows: Dict[int, List[float]] = {}
-    insulators = {"si3n4", "sio2", "oxide", "nitride", "aluminum", "metal", "air", "vacuum"}
+    # SSF 2.0 material names AND numeric material codes (2=Si3N4, 6=Aluminum, 91=electrode)
+    insulators = {"si3n4", "sio2", "oxide", "nitride", "aluminum", "metal", "air", "vacuum", "2", "6", "91"}
 
     with open(filepath, "r", encoding="utf-8", errors="ignore") as fh:
         for raw in fh:
@@ -385,7 +414,12 @@ def parse_str(filepath: str) -> SilvacoStructure:
             elif tag == "n" and line[1:2] == " ":
                 parts = line.split()
                 nid = int(parts[1])
-                sol_rows[nid] = [float(x) for x in parts[2:]]
+                if len(parts) >= 2 + len(sol_qids):
+                    row_vals = [float(x) for x in parts[2 : 2 + len(sol_qids)]]
+                    # Interface nodes may appear multiple times (insulator vs semiconductor); prefer semiconductor
+                    mat_tok = parts[2]
+                    if nid not in sol_rows or mat_tok not in ("2", "6", "91"):
+                        sol_rows[nid] = row_vals
 
     if not coords or not tris:
         raise ValueError(f"Could not parse mesh coordinates/triangles in {filepath}")
@@ -406,9 +440,11 @@ def parse_str(filepath: str) -> SilvacoStructure:
 
     fields: Dict[str, np.ndarray] = {}
     if sol_qids and sol_rows:
+        # ATLAS 5.26.1.R emits 1-based 'c ' node IDs and 0-based 'n ' solution IDs
+        offset = min(node_ids) - min(sol_rows.keys())
         mat_vals = np.zeros((len(coords), len(sol_qids)), dtype=np.float64)
         for nid, vals in sol_rows.items():
-            idx = id_to_idx.get(nid)
+            idx = id_to_idx.get(nid + offset)
             if idx is not None and len(vals) == len(sol_qids):
                 mat_vals[idx, :] = vals
         for k, qid in enumerate(sol_qids):

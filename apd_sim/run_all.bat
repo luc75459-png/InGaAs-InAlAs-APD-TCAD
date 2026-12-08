@@ -41,7 +41,7 @@ set DECKS=01_struct_A.in 02_struct_B.in 03_struct_C.in 04a_A_dark_srh.in 04b_A_d
 for %%F in (%DECKS%) do (
     echo.
     echo [RUN] %%F  started at %TIME%
-    "%ATLAS_EXE%" -attached-process "%%F" > "%%~nF.out" 2>&1
+    "%ATLAS_EXE%" "%%F" > "%%~nF.out" 2>&1
     findstr /C:"Error:" /C:"aborted" "%%~nF.out" >nul 2>&1
     if !errorlevel!==0 (
         echo [WARN] Check %%~nF.out for errors or license warnings!

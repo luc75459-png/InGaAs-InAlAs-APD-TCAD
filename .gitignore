@@ -3,9 +3,10 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-# Silvaco temporary/heavy outputs (keep scripts & figures)
+# Silvaco temporary/heavy outputs (keep scripts, .log curves, & figures)
 apd_sim/*.out
 apd_sim/*.tmp
+apd_sim/*.str
 apd_sim/slide_previews/
 
 # Local slide render previews
@@ -18,3 +19,6 @@ desktop.ini
 
 # Clean zip delivery bundle (assembled copy, not tracked in Git)
 InGaAs_InAlAs_APD_项目交付包/
+12月8日晚批_成果包/
+*.zip
+build_delivery_20261208.py

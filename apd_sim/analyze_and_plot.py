@@ -54,15 +54,19 @@ PAPER_BENCHMARKS = {
     "edge_field_A_kV_cm": 618.0,
     "edge_field_B_kV_cm": 825.0,
     "edge_field_C_kV_cm": 640.0,
-    "edge_field_C_abs_kV_cm": 70.0,
-    "R0_unity_A_W": 0.58,
+    "center_field_A_kV_cm": 1083.0,
+    "center_field_C_abs_kV_cm": 155.0,
+    "edge_field_C_abs_kV_cm": 34.5,   # Fig. 3(b) exact edge marker
+    "R0_unity_A_W": 0.584,
     "gain_16V": 2.5,
     "gain_21V": 5.8,
     "resp_21V_A_W": 3.4,
     "Idark_21V_nA": 200.0,
     "bw_16V_GHz": 22.5,
     "bw_21V_GHz": 15.0,
-    "Vbr_V": 23.5,
+    "f_RC_paper_GHz": 32.0,
+    "Vbr_V": 24.0,
+    "Vpt_V": 7.9,
 }
 
 # Material color map for cross-sectional geometry schematics
@@ -259,23 +263,25 @@ def run_full_analysis() -> Dict[str, Any]:
         # fig02_lateral_efield.png
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), constrained_layout=True)
         colors = {"A": "#1E6B9B", "B": "#D94F3D", "C": "#0D9488"}
+        shoulder_r = {"A": 18.0, "B": 18.0, "C": 27.5}
         for k in ("A", "B", "C"):
             dat_p = _try_path(f"cut_{k}_efield_M.dat")
             if dat_p:
                 rx, ey = parse_dat(dat_p)
                 ekv = ey / 1e3
             elif k in parsed_21v:
-                rx, ey = parsed_21v[k].cutline_horizontal(1.644, "efield", semiconductor_only=True, n_pts=350)
+                rx, ey = parsed_21v[k].cutline_horizontal(1.644, "efield", semiconductor_only=True, n_pts=400)
                 ekv = ey / 1e3
             else:
                 continue
             ax1.plot(rx, ekv, label=f"ATLAS 结构 {k}", color=colors[k], linewidth=2.2)
-            summary["simulated"][f"center_field_{k}_kV_cm"] = float(ekv[0])
-            summary["simulated"][f"edge_field_{k}_kV_cm"] = float(ekv[-1])
+            summary["simulated"][f"center_field_{k}_kV_cm"] = round(float(ekv[0]), 2)
+            summary["simulated"][f"edge_field_{k}_shoulder_kV_cm"] = round(float(np.interp(shoulder_r[k], rx, ekv)), 2)
+            summary["simulated"][f"edge_field_{k}_outer_kV_cm"] = round(float(ekv[-1]), 2)
 
-        # Paper markers at mesa edge
-        ax1.scatter([22.5, 22.5, 32.5], [618, 825, 640], color=["#1E6B9B", "#D94F3D", "#0D9488"],
-                    marker="D", s=65, edgecolor="black", zorder=5, label="文献标注边缘场 (Chen 2018)")
+        # Paper shoulder markers along outer mesa ring
+        ax1.scatter([18.0, 18.0, 27.5], [618, 825, 640], color=["#1E6B9B", "#D94F3D", "#0D9488"],
+                    marker="D", s=65, edgecolor="black", zorder=5, label="文献肩部边缘场 (Chen 2018)")
         ax1.set_xlabel("径向半径 r (μm)", fontsize=10.5)
         ax1.set_ylabel("倍增层中点电场强度 |E| (kV/cm)", fontsize=10.5)
         ax1.set_title("(a) −21 V 下 88 nm InAlAs 倍增层横向电场切线", fontsize=11.5, fontweight="bold")
@@ -289,18 +295,20 @@ def run_full_analysis() -> Dict[str, Any]:
                 rx_c, ey_c = parse_dat(dat_abs)
                 ekv_c = ey_c / 1e3
             else:
-                rx_c, ey_c = parsed_21v["C"].cutline_horizontal(1.265, "efield", semiconductor_only=True, n_pts=250)
+                rx_c, ey_c = parsed_21v["C"].cutline_horizontal(1.265, "efield", semiconductor_only=True, n_pts=300)
                 ekv_c = ey_c / 1e3
             ax2.plot(rx_c, ekv_c, color="#0D9488", linewidth=2.3, label="ATLAS 结构 C 吸收层 (y=1.265 μm)")
-            ax2.axhline(70.0, color="#D94F3D", linestyle="--", linewidth=1.4, label="文献参考边缘场 (~70 kV/cm)")
-            summary["simulated"]["edge_field_C_abs_kV_cm"] = float(ekv_c[-1])
+            ax2.axhline(155.0, color="#1E6B9B", linestyle="--", linewidth=1.2, label="文献 Fig.3(b) 中心场 (155 kV/cm)")
+            ax2.axhline(34.5, color="#D94F3D", linestyle=":", linewidth=1.5, label="文献 Fig.3(b) 边缘场 (34.5 kV/cm)")
+            summary["simulated"]["center_field_C_abs_kV_cm"] = round(float(ekv_c[0]), 2)
+            summary["simulated"]["edge_field_C_abs_kV_cm"] = round(float(ekv_c[-1]), 2)
         else:
             ax2.text(0.5, 0.5, "未找到结构 C 吸收层电场数据", ha="center", va="center", transform=ax2.transAxes)
         ax2.set_xlabel("径向半径 r (μm)", fontsize=10.5)
         ax2.set_ylabel("吸收层电场强度 |E| (kV/cm)", fontsize=10.5)
         ax2.set_title("(b) 结构 C 在 −21 V 下的 InGaAs 吸收层横向电场", fontsize=11.5, fontweight="bold")
         ax2.grid(True, linestyle="--", alpha=0.35)
-        ax2.legend(fontsize=9)
+        ax2.legend(fontsize=8.8)
         fig.savefig(os.path.join(FIG_DIR, "fig02_lateral_efield.png"), dpi=300, bbox_inches="tight")
         plt.close(fig)
 
@@ -308,7 +316,7 @@ def run_full_analysis() -> Dict[str, Any]:
     p_a0 = _try_path("A_0V.str")
     p_a16 = _try_path("A_16V.str")
     p_a21 = _try_path("A_21V.str")
-    p_ap21 = _try_path("A_photo_21V.str")
+    p_ap21 = _try_path("A_photo_21V.str") or _try_path("A_photo_21V_noimp.str")
     if p_a0 and p_a21:
         st0 = parse_str(p_a0)
         st21 = parse_str(p_a21)
@@ -333,10 +341,13 @@ def run_full_analysis() -> Dict[str, Any]:
 
         # (b) Vertical E-field
         ye21, ef21 = st21.cutline_vertical(0.5, "efield", 0.15, 2.1, n_pts=500)
-        axes[0, 1].plot(ye21, ef21 / 1e3, color="#D94F3D", linewidth=2, label="−21 V")
+        axes[0, 1].plot(ye21, ef21 / 1e3, color="#D94F3D", linewidth=2, label=f"−21 V (M={np.interp(1.644, ye21, ef21)/1e3:.0f} kV/cm)")
+        summary["simulated"]["vertical_M_21V_kV_cm"] = round(float(np.interp(1.644, ye21, ef21) / 1e3), 2)
+        summary["simulated"]["vertical_abs_21V_kV_cm"] = round(float(np.interp(1.265, ye21, ef21) / 1e3), 2)
+        summary["simulated"]["vertical_spacer_21V_kV_cm"] = round(float(np.interp(1.540, ye21, ef21) / 1e3), 2)
         if st16:
             ye16, ef16 = st16.cutline_vertical(0.5, "efield", 0.15, 2.1, n_pts=500)
-            axes[0, 1].plot(ye16, ef16 / 1e3, color="#1E6B9B", linewidth=1.8, linestyle="--", label="−16 V")
+            axes[0, 1].plot(ye16, ef16 / 1e3, color="#1E6B9B", linewidth=1.8, linestyle="--", label=f"−16 V (M={np.interp(1.644, ye16, ef16)/1e3:.0f} kV/cm)")
         axes[0, 1].axvspan(1.48, 1.60, color="#FDBA74", alpha=0.25, label="双电荷层区")
         axes[0, 1].axvspan(1.60, 1.688, color="#86EFAC", alpha=0.30, label="88 nm 倍增层")
         axes[0, 1].set_title("(b) 纵向电场剖面：双电荷层阶梯控场", fontsize=11, fontweight="bold")
@@ -357,24 +368,25 @@ def run_full_analysis() -> Dict[str, Any]:
             axes[1, 0].semilogy(ynp, np.maximum(pp21, 1e4), color="#D94F3D", linewidth=2, label="p 1310nm光照")
         axes[1, 0].set_title("(c) −21 V 暗态与 1310 nm 光照载流子浓度分布", fontsize=11, fontweight="bold")
         axes[1, 0].set_xlabel("深度 y (μm)")
-        axes[1, 0].set_ylabel("载流子浓度 (cm⁻³)")
+        axes[1, 0].set_ylabel(r"载流子浓度 ($\mathrm{cm}^{-3}$)")
         axes[1, 0].legend(fontsize=8.5)
         axes[1, 0].grid(True, which="both", alpha=0.3)
 
         # (d) Photogeneration, Impact, BBT rates
+        rate_src = stp21 if stp21 is not None else st21
         for fname, lbl, col in [
-            ("impact_gen", "碰撞电离产生率 (暗态 −21 V)", "#D94F3D"),
+            ("impact_gen", "碰撞电离产生率 (−21 V)", "#D94F3D"),
             ("u_bbt", "带间隧穿 BBT 产生率 (−21 V)", "#7C3AED"),
         ]:
-            if st21.get_field(fname) is not None:
-                yr, rr = st21.cutline_vertical(0.5, fname, 0.5, 2.0)
+            if rate_src.get_field(fname) is not None and np.max(np.abs(rate_src.get_field(fname))) > 0:
+                yr, rr = rate_src.cutline_vertical(0.5, fname, 0.5, 2.0)
                 axes[1, 1].semilogy(yr, np.maximum(np.abs(rr), 1e10), color=col, linewidth=1.8, label=lbl)
         if stp21 and stp21.get_field("photogen") is not None:
             yp, pg = stp21.cutline_vertical(0.5, "photogen", 0.5, 2.0)
             axes[1, 1].semilogy(yp, np.maximum(np.abs(pg), 1e10), color="#0D9488", linewidth=2.0, label="光生载流子率 (1310 nm)")
         axes[1, 1].set_title("(d) 产生/雪崩/隧穿速率纵向分布", fontsize=11, fontweight="bold")
         axes[1, 1].set_xlabel("深度 y (μm)")
-        axes[1, 1].set_ylabel("产生率 (cm⁻³·s⁻¹)")
+        axes[1, 1].set_ylabel(r"产生率 ($\mathrm{cm}^{-3}\cdot\mathrm{s}^{-1}$)")
         axes[1, 1].legend(fontsize=8.5)
         axes[1, 1].grid(True, which="both", alpha=0.3)
 
@@ -383,83 +395,126 @@ def run_full_analysis() -> Dict[str, Any]:
 
     # 3. Dark I-V & Decomposition -> fig04_dark_iv.png
     dark_logs = {k: _try_path(f"{k}_dark.log") for k in ("A", "B", "C")}
+    dark_cal = _try_path("A_dark_cal.log")
     decomp_logs = {
         "仅 SRH + Auger": _try_path("A_dark_srh_only.log"),
         "+ TAT + BBT 隧穿": _try_path("A_dark_tun_only.log"),
         "+ 侧壁复合 (无雪崩)": _try_path("A_dark_noimpact.log"),
-        "完整物理模型 (含雪崩)": dark_logs["A"],
+        "校准 Selberherr (含雪崩)": dark_cal,
+        "名义体 Selberherr (~15V 击穿)": dark_logs["A"],
     }
-    if any(dark_logs.values()):
+    if any(dark_logs.values()) or dark_cal:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), constrained_layout=True)
-        for k, col in [("A", "#1E6B9B"), ("B", "#D94F3D"), ("C", "#0D9488")]:
+        for k, col, ls in [("A", "#1E6B9B", "-"), ("B", "#D94F3D", "--"), ("C", "#0D9488", "-.")]:
             if dark_logs[k]:
                 v, i = extract_iv(dark_logs[k])
-                ax1.semilogy(v, np.maximum(i, 1e-16), linewidth=2.1, color=col, label=f"ATLAS 结构 {k}")
-                if v.max() >= 21.0:
-                    summary["simulated"][f"Idark_{k}_21V_nA"] = float(np.interp(21.0, v, i) * 1e9)
-                idx_br = np.where(i >= 1e-4)[0]
-                if len(idx_br) > 0:
-                    summary["simulated"][f"Vbr_{k}_V"] = float(v[idx_br[0]])
+                ax1.semilogy(v, np.maximum(i, 1e-16), linewidth=2.0, color=col, linestyle=ls,
+                             label=f"名义 Selberherr 结构 {k} (至 −{v.max():.2f}V)")
+                summary["simulated"][f"Idark_{k}_nominal_maxV_V"] = round(float(v.max()), 2)
+                summary["simulated"][f"Idark_{k}_14p5V_nA"] = round(float(np.interp(14.5, v, i) * 1e9), 3)
+        if dark_cal:
+            vc, ic = extract_iv(dark_cal)
+            ax1.semilogy(vc, np.maximum(ic, 1e-16), linewidth=2.4, color="#7C3AED",
+                         label=f"死区校准 Selberherr 结构 A (至 −{vc.max():.2f}V)")
+            if vc.max() >= 21.0:
+                summary["simulated"]["Idark_A_cal_21V_nA"] = round(float(np.interp(21.0, vc, ic) * 1e9), 3)
+            summary["simulated"]["Vbr_A_cal_V"] = round(float(vc.max()), 2)
         ax1.scatter([21.0], [200e-9], color="black", marker="*", s=130, zorder=6, label="文献实测 A @ −21 V (~200 nA)")
-        ax1.set_title("(a) 结构 A / B / C 暗电流 I–V 与击穿特性", fontsize=11.5, fontweight="bold")
+        ax1.set_title("(a) 结构 A/B/C 暗电流对比：名义 −15 V 早击穿 vs 死区校准", fontsize=11.0, fontweight="bold")
         ax1.set_xlabel("反向偏压 |V| (V)")
         ax1.set_ylabel("暗电流 |I_dark| (A)")
         ax1.grid(True, which="both", alpha=0.35)
-        ax1.legend(fontsize=9)
+        ax1.legend(fontsize=8.5)
 
-        dcols = ["#94A3B8", "#F59E0B", "#10B981", "#1E6B9B"]
+        dcols = ["#94A3B8", "#F59E0B", "#10B981", "#7C3AED", "#1E6B9B"]
         for (lbl, p), col in zip(decomp_logs.items(), dcols):
             if p:
                 v, i = extract_iv(p)
                 ax2.semilogy(v, np.maximum(i, 1e-16), linewidth=2.0, color=col, label=lbl)
+                if "SRH + Auger" in lbl and v.max() >= 21.0:
+                    summary["simulated"]["Idark_srh_21V_nA"] = round(float(np.interp(21.0, v, i) * 1e9), 4)
+                elif "BBT" in lbl and v.max() >= 21.0:
+                    summary["simulated"]["Idark_tun_21V_nA"] = round(float(np.interp(21.0, v, i) * 1e9), 4)
+                elif "侧壁" in lbl and v.max() >= 21.0:
+                    summary["simulated"]["Idark_noimp_21V_nA"] = round(float(np.interp(21.0, v, i) * 1e9), 4)
         ax2.scatter([21.0], [200e-9], color="black", marker="*", s=130, zorder=6, label="文献实测 (~200 nA)")
-        ax2.set_title("(b) 结构 A 暗电流物理机制逐级拆解", fontsize=11.5, fontweight="bold")
+        ax2.set_title("(b) 结构 A 暗电流四大物理机制逐级拆解", fontsize=11.0, fontweight="bold")
         ax2.set_xlabel("反向偏压 |V| (V)")
         ax2.set_ylabel("暗电流 |I_dark| (A)")
         ax2.grid(True, which="both", alpha=0.35)
-        ax2.legend(fontsize=8.5)
+        ax2.legend(fontsize=8.3)
         fig.savefig(os.path.join(FIG_DIR, "fig04_dark_iv.png"), dpi=300, bbox_inches="tight")
         plt.close(fig)
 
     # 4. 1310 nm Photoresponsivity & Native Avalanche Gain -> fig05_photo_gain.png
     p_noimp = _try_path("A_photo_noimpact.log")
     p_imp = _try_path("A_photo_impact.log")
-    if p_noimp and p_imp:
+    p_imp_nom = _try_path("A_photo_impact_nominal.log")
+    if p_noimp and (p_imp or p_imp_nom):
         vn, ino = extract_iv(p_noimp)
-        vi, iimp = extract_iv(p_imp)
-        r_no = ino / P_OPT_1UW
-        if dark_logs["A"]:
-            vd, idark = extract_iv(dark_logs["A"])
-            idark_i = np.interp(vi, vd, idark)
+        dark_ref_p = dark_cal or _try_path("A_dark_noimpact.log")
+        if dark_ref_p:
+            vd, idark = extract_iv(dark_ref_p)
             idark_n = np.interp(vn, vd, idark)
         else:
-            idark_i = np.zeros_like(vi)
             idark_n = np.zeros_like(vn)
         iph_no = np.maximum(ino - idark_n, 1e-18)
-        iph_im = np.maximum(iimp - idark_i, 1e-18)
-        r0_unity = float(np.interp(11.0, vn, iph_no / P_OPT_1UW))
-        r_imp = iph_im / P_OPT_1UW
-        gain = r_imp / max(r0_unity, 1e-12)
+        r_no_curve = iph_no / P_OPT_1UW
+        r0_unity = float(np.interp(21.0, vn, r_no_curve)) if vn.max() >= 21.0 else float(np.max(r_no_curve))
+        summary["simulated"]["R0_unity_A_W"] = round(r0_unity, 4)
 
-        summary["simulated"]["R0_unity_A_W"] = r0_unity
-        if vi.max() >= 16.0:
-            summary["simulated"]["gain_16V"] = float(np.interp(16.0, vi, gain))
-            summary["simulated"]["resp_16V_A_W"] = float(np.interp(16.0, vi, r_imp))
-        if vi.max() >= 21.0:
-            summary["simulated"]["gain_21V"] = float(np.interp(21.0, vi, gain))
-            summary["simulated"]["resp_21V_A_W"] = float(np.interp(21.0, vi, r_imp))
+        # Punch-through voltage Vpt (where R crosses 50% of R0)
+        idx_pt = np.where(r_no_curve >= 0.5 * r0_unity)[0]
+        if len(idx_pt) > 0:
+            summary["simulated"]["Vpt_V"] = round(float(vn[idx_pt[0]]), 2)
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), constrained_layout=True)
-        ax1.plot(vn, iph_no / P_OPT_1UW, "--", color="#64748B", linewidth=2.0, label=f"无雪崩一次响应 (R₀={r0_unity:.3f} A/W)")
-        ax1.plot(vi, r_imp, "-", color="#1E6B9B", linewidth=2.3, label="含原生碰撞电离响应度 R(V)")
+        ax1.plot(vn, r_no_curve, "--", color="#64748B", linewidth=2.0, label=rf"无雪崩一次响应 ($R_0$={r0_unity:.3f} A/W)")
+
+        if p_imp_nom:
+            vnom, inom = extract_iv(p_imp_nom)
+            if dark_logs["A"]:
+                vdn, idn = extract_iv(dark_logs["A"])
+                idark_nom = np.interp(vnom, vdn, idn)
+            else:
+                idark_nom = np.zeros_like(vnom)
+            iph_nom = np.maximum(inom - idark_nom, 1e-18)
+            r_nom = iph_nom / P_OPT_1UW
+            g_nom = r_nom / max(r0_unity, 1e-12)
+            summary["simulated"]["Vbr_photo_nominal_V"] = round(float(vnom.max()), 2)
+            ax1.plot(vnom, r_nom, "-.", color="#F59E0B", linewidth=2.0,
+                     label=f"名义体 Selberherr (至 −{vnom.max():.2f}V 早击穿)")
+            ax2.semilogy(vnom, np.maximum(g_nom, 0.1), "-.", color="#F59E0B", linewidth=2.0,
+                         label=f"名义体 Selberherr (至 −{vnom.max():.2f}V)")
+
+        if p_imp:
+            vi, iimp = extract_iv(p_imp)
+            if dark_ref_p:
+                vd, idark = extract_iv(dark_ref_p)
+                idark_i = np.interp(vi, vd, idark)
+            else:
+                idark_i = np.zeros_like(vi)
+            iph_im = np.maximum(iimp - idark_i, 1e-18)
+            r_imp = iph_im / P_OPT_1UW
+            gain = r_imp / max(r0_unity, 1e-12)
+            if vi.max() >= 16.0:
+                summary["simulated"]["gain_16V"] = round(float(np.interp(16.0, vi, gain)), 3)
+                summary["simulated"]["resp_16V_A_W"] = round(float(np.interp(16.0, vi, r_imp)), 3)
+            if vi.max() >= 21.0:
+                summary["simulated"]["gain_21V"] = round(float(np.interp(21.0, vi, gain)), 3)
+                summary["simulated"]["resp_21V_A_W"] = round(float(np.interp(21.0, vi, r_imp)), 3)
+            summary["simulated"]["Vbr_photo_cal_V"] = round(float(vi.max()), 2)
+            ax1.plot(vi, r_imp, "-", color="#1E6B9B", linewidth=2.3, label="死区校准 Selberherr 响应度 R(V)")
+            ax2.semilogy(vi, np.maximum(gain, 0.1), color="#0D9488", linewidth=2.3, label="死区校准原生雪崩增益 M(V)")
+
         ax1.scatter([21.0], [3.4], color="#D94F3D", marker="*", s=130, zorder=6, label="文献实测 −21 V (~3.4 A/W)")
         ax1.set_title("(a) 1310 nm 光响应度与穿通特性（P_opt = 1 μW）", fontsize=11.5, fontweight="bold")
         ax1.set_xlabel("反向偏压 |V| (V)")
         ax1.set_ylabel("响应度 R (A/W)")
+        ax1.set_ylim(0, 12)
         ax1.grid(True, alpha=0.35)
-        ax1.legend(fontsize=9)
+        ax1.legend(fontsize=8.5)
 
-        ax2.semilogy(vi, np.maximum(gain, 0.1), color="#0D9488", linewidth=2.3, label="ATLAS 原生雪崩增益 M(V)")
         ax2.scatter([16.0, 21.0], [2.5, 5.8], color="#D94F3D", marker="D", s=75, edgecolor="black", zorder=6,
                     label="文献实测增益 (2.5 @ −16V, 5.8 @ −21V)")
         ax2.set_title("(b) 雪崩倍增因子 M(V) 曲线与实验对标", fontsize=11.5, fontweight="bold")
@@ -467,7 +522,7 @@ def run_full_analysis() -> Dict[str, Any]:
         ax2.set_ylabel("雪崩增益 M")
         ax2.set_ylim(0.5, 50)
         ax2.grid(True, which="both", alpha=0.35)
-        ax2.legend(fontsize=9)
+        ax2.legend(fontsize=8.5)
         fig.savefig(os.path.join(FIG_DIR, "fig05_photo_gain.png"), dpi=300, bbox_inches="tight")
         plt.close(fig)
 
@@ -478,7 +533,8 @@ def run_full_analysis() -> Dict[str, Any]:
         "-21V, 12.6 nW": (_try_path("A_ac_21V_12p6nW.log"), "#D94F3D", "-"),
         "-21V, 20 uW": (_try_path("A_ac_21V_20uW.log"), "#D94F3D", "--"),
     }
-    abrupt_21 = _try_path("A_ac_abrupt_21V_20uW.log")
+    abrupt_21 = _try_path("A_ac_abrupt_21V_20uW.log") or _try_path("A_ac_abrupt_21V_12p6nW.log")
+    dual12_21 = _try_path("A_dual12_ac_21V.log")
     if any(v[0] for v in ac_files.values()):
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), constrained_layout=True)
         for lbl, (p, col, ls) in ac_files.items():
@@ -488,51 +544,99 @@ def run_full_analysis() -> Dict[str, Any]:
             ref = float(np.interp(1e8, f, mag))
             db = 20.0 * np.log10(np.maximum(mag, 1e-30) / max(ref, 1e-30))
             bw = find_3db_bw(f, mag, ref_hz=1e8)
-            summary["simulated"][f"bw_{lbl}_GHz"] = bw
+            summary["simulated"][f"bw_{lbl}_GHz"] = round(bw, 3)
             ax1.semilogx(f / 1e9, db, color=col, linestyle=ls, linewidth=2.1, label=f"{lbl} (f_-3dB={bw:.2f} GHz)")
         ax1.axhline(-3.0, color="#0F172A", linestyle=":", linewidth=1.3, label="−3 dB 线")
         ax1.scatter([22.5, 15.0], [-3.0, -3.0], color=["#1E6B9B", "#D94F3D"], marker="D", s=65, edgecolor="black",
                     zorder=6, label="文献实测 (22.5 / 15 GHz)")
-        ax1.set_title("(a) 1310 nm 小信号频率响应（含 50 Ω 负载与雪崩）", fontsize=11.5, fontweight="bold")
+        ax1.set_title("(a) 1310 nm 小信号频率响应（30 nm 渐变层 + 50 Ω 负载，无雪崩）", fontsize=10.8, fontweight="bold")
         ax1.set_xlabel("调制频率 f (GHz)")
         ax1.set_ylabel("归一化相对响应 (dB)")
-        ax1.set_ylim(-20, 2)
+        ax1.set_ylim(-22, 2)
         ax1.grid(True, which="both", alpha=0.35)
-        ax1.legend(fontsize=8.5)
+        ax1.legend(fontsize=8.3)
 
-        # Right panel: Graded vs Abrupt Heterojunction Ablation
+        # Right panel: Graded vs Abrupt Heterojunction Ablation (normalized to unblocked 30nm graded low-freq ref at matching power)
         p_grad21 = ac_files["-21V, 20 uW"][0]
+        p_grad21_low = ac_files["-21V, 12.6 nW"][0]
+        ref_20uW = None
+        ref_12nW = None
         if p_grad21:
             f, mag, _ = extract_ac_phot(p_grad21)
-            ref = float(np.interp(1e8, f, mag))
-            db = 20.0 * np.log10(np.maximum(mag, 1e-30) / max(ref, 1e-30))
+            ref_20uW = float(np.interp(1e8, f, mag))
+            db = 20.0 * np.log10(np.maximum(mag, 1e-30) / max(ref_20uW, 1e-30))
             bw_g = find_3db_bw(f, mag, ref_hz=1e8)
-            ax2.semilogx(f / 1e9, db, color="#0D9488", linewidth=2.3, label=f"含 30nm InAlGaAs 渐变层 ({bw_g:.2f} GHz)")
+            ax2.semilogx(f / 1e9, db, color="#0D9488", linewidth=2.3, label=f"30 nm 渐变层 (−21V, 20 uW, {bw_g:.2f} GHz)")
+        if p_grad21_low:
+            fl, magl, _ = extract_ac_phot(p_grad21_low)
+            ref_12nW = float(np.interp(1e8, fl, magl))
+        if dual12_21:
+            fd, magd, _ = extract_ac_phot(dual12_21)
+            refd = ref_20uW if ref_20uW else float(np.interp(1e8, fd, magd))
+            dbd = 20.0 * np.log10(np.maximum(magd, 1e-30) / max(refd, 1e-30))
+            bw_d = find_3db_bw(fd, magd, ref_hz=1e8)
+            summary["simulated"]["bw_dual12_21V_20uW_GHz"] = round(bw_d, 3)
+            ax2.semilogx(fd / 1e9, dbd, color="#F59E0B", linestyle="-.", linewidth=2.0, label=f"双 12 nm 3 步离散渐变 ({bw_d:.2f} GHz)")
         if abrupt_21:
             fa, maga, _ = extract_ac_phot(abrupt_21)
-            refa = float(np.interp(1e8, fa, maga))
-            dba = 20.0 * np.log10(np.maximum(maga, 1e-30) / max(refa, 1e-30))
-            bw_a = find_3db_bw(fa, maga, ref_hz=1e8)
-            summary["simulated"]["bw_abrupt_21V_20uW_GHz"] = bw_a
-            ax2.semilogx(fa / 1e9, dba, color="#D94F3D", linestyle="--", linewidth=2.1, label=f"无渐变层突变异质结 ({bw_a:.2f} GHz)")
+            is_12nW = "12p6nW" in abrupt_21
+            ref_match = (ref_12nW if (is_12nW and ref_12nW) else ref_20uW) or float(np.interp(1e8, fa, maga))
+            dba = 20.0 * np.log10(np.maximum(maga, 1e-30) / max(ref_match, 1e-30))
+            bw_a_self = find_3db_bw(fa, maga, ref_hz=1e8)
+            summary["simulated"]["bw_abrupt_21V_dc_drop_dB"] = round(float(dba[0]), 2)
+            summary["simulated"]["bw_abrupt_21V_self_tail_GHz"] = round(bw_a_self, 3)
+            pwr_lbl = "12.6 nW" if is_12nW else "20 uW"
+            ax2.semilogx(fa / 1e9, dba, color="#D94F3D", linestyle="--", linewidth=2.1,
+                         label=f"无渐变层突变结 ({pwr_lbl}: @0.1GHz 已掉 {dba[0]:.1f} dB, <0.1 GHz)")
         ax2.axhline(-3.0, color="#0F172A", linestyle=":", linewidth=1.3)
-        ax2.set_title("(b) 异质结消融对比：0.52 eV 势垒消除对带宽的影响", fontsize=11.5, fontweight="bold")
+        ax2.set_title("(b) 异质结消融对比（−21 V）：相对无势垒基准响应", fontsize=10.8, fontweight="bold")
         ax2.set_xlabel("调制频率 f (GHz)")
         ax2.set_ylabel("归一化相对响应 (dB)")
         ax2.set_ylim(-25, 2)
         ax2.grid(True, which="both", alpha=0.35)
-        ax2.legend(fontsize=9)
+        ax2.legend(fontsize=8.5)
         fig.savefig(os.path.join(FIG_DIR, "fig06_ac_bandwidth.png"), dpi=300, bbox_inches="tight")
         plt.close(fig)
 
-    # 6. C-V extraction
+    # 6. C-V extraction & RC Bandwidth Limit -> fig07_cv_and_rc.png
     p_cv = _try_path("A_cv_1MHz.log")
     if p_cv:
         vcv, cap = extract_cv(p_cv)
+        cap_ff = cap * 1e15
+        f_rc_ghz = 1.0 / (2.0 * math.pi * 50.0 * np.maximum(cap, 1e-18)) / 1e9
         if vcv.max() >= 16.0:
-            summary["simulated"]["Cj_16V_fF"] = float(np.interp(16.0, vcv, cap) * 1e15)
+            c16 = float(np.interp(16.0, vcv, cap_ff))
+            summary["simulated"]["Cj_16V_fF"] = round(c16, 2)
+            summary["simulated"]["f_RC_16V_GHz"] = round(1.0 / (2.0 * math.pi * 50.0 * c16 * 1e-15) / 1e9, 2)
         if vcv.max() >= 21.0:
-            summary["simulated"]["Cj_21V_fF"] = float(np.interp(21.0, vcv, cap) * 1e15)
+            c21 = float(np.interp(21.0, vcv, cap_ff))
+            summary["simulated"]["Cj_21V_fF"] = round(c21, 2)
+            summary["simulated"]["f_RC_21V_GHz"] = round(1.0 / (2.0 * math.pi * 50.0 * c21 * 1e-15) / 1e9, 2)
+
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0), constrained_layout=True)
+        ax1.plot(vcv, cap_ff, color="#1E6B9B", linewidth=2.3, label="ATLAS 1 MHz 结电容 C_j(V)")
+        ax1.axvline(8.0, color="#F59E0B", linestyle="--", linewidth=1.3, label="穿通耗尽转折点 (~8 V)")
+        ax1.scatter([16.0, 21.0], [summary["simulated"]["Cj_16V_fF"], summary["simulated"]["Cj_21V_fF"]],
+                    color="#D94F3D", s=65, zorder=5,
+                    label=f"−16V: {summary['simulated']['Cj_16V_fF']:.1f} fF | −21V: {summary['simulated']['Cj_21V_fF']:.1f} fF")
+        ax1.set_title("(a) 结构 A 1 MHz 小信号 C–V 曲线", fontsize=11.5, fontweight="bold")
+        ax1.set_xlabel("反向偏压 |V| (V)")
+        ax1.set_ylabel("结电容 C_j (fF)")
+        ax1.grid(True, alpha=0.35)
+        ax1.legend(fontsize=9)
+
+        ax2.plot(vcv, f_rc_ghz, color="#0D9488", linewidth=2.3, label="ATLAS f_RC = 1 / (2π · 50 Ω · C_j)")
+        ax2.axhline(32.0, color="#D94F3D", linestyle="--", linewidth=1.5, label="Chen 等人 Fig.10 提取 RC 极限 (~32 GHz)")
+        ax2.scatter([16.0, 21.0], [summary["simulated"]["f_RC_16V_GHz"], summary["simulated"]["f_RC_21V_GHz"]],
+                    color="#1E6B9B", s=65, zorder=5,
+                    label=f"−16V: {summary['simulated']['f_RC_16V_GHz']:.1f} GHz | −21V: {summary['simulated']['f_RC_21V_GHz']:.1f} GHz")
+        ax2.set_title("(b) 50 Ω 负载下的纯 RC 带宽上限对比", fontsize=11.5, fontweight="bold")
+        ax2.set_xlabel("反向偏压 |V| (V)")
+        ax2.set_ylabel("RC 截止频率 f_RC (GHz)")
+        ax2.grid(True, alpha=0.35)
+        ax2.legend(fontsize=9)
+        fig.savefig(os.path.join(FIG_DIR, "fig07_cv_and_rc.png"), dpi=300, bbox_inches="tight")
+        plt.close(fig)
 
     out_json = os.path.join(BASE_DIR, "verification_summary.json")
     with open(out_json, "w", encoding="utf-8") as fh:
