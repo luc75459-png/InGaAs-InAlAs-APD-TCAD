@@ -1,0 +1,110 @@
+go atlas
+# ==============================================================================
+# 05b_A_photo_imp.in : 1310 nm Multiplied Photoresponse & Gain (Impact ON)
+# Beam: top illumination on r in [0, 12.0] um (A = 4.52389e-6 cm^2)
+# P_opt = 1.0 uW => intensity b1 = 0.221049 W/cm^2
+# ==============================================================================
+
+mesh cylindrical
+x.mesh loc=0.0    spac=1.0
+x.mesh loc=10.5   spac=0.5
+x.mesh loc=12.0   spac=0.10
+x.mesh loc=13.5   spac=0.25
+x.mesh loc=15.0   spac=0.05
+x.mesh loc=16.0   spac=0.25
+x.mesh loc=21.5   spac=0.25
+x.mesh loc=22.5   spac=0.05
+x.mesh loc=23.5   spac=0.25
+x.mesh loc=30.0   spac=1.0
+
+y.mesh loc=-0.170 spac=0.05
+y.mesh loc=0.000  spac=0.02
+y.mesh loc=0.150  spac=0.02
+y.mesh loc=0.650  spac=0.025
+y.mesh loc=1.080  spac=0.02
+y.mesh loc=1.265  spac=0.02
+y.mesh loc=1.450  spac=0.005
+y.mesh loc=1.480  spac=0.005
+y.mesh loc=1.510  spac=0.005
+y.mesh loc=1.540  spac=0.005
+y.mesh loc=1.570  spac=0.005
+y.mesh loc=1.600  spac=0.004
+y.mesh loc=1.644  spac=0.004
+y.mesh loc=1.688  spac=0.004
+y.mesh loc=1.888  spac=0.025
+y.mesh loc=1.950  spac=0.025
+y.mesh loc=2.888  spac=0.20
+
+region num=1  material=Si3N4    x.min=0.0  x.max=12.0 y.min=-0.170 y.max=0.000
+region num=2  material=Aluminum x.min=12.0 x.max=15.0 y.min=-0.170 y.max=0.000
+region num=3  material=Si3N4    x.min=15.0 x.max=30.0 y.min=-0.170 y.max=0.000
+region num=4  material=Si3N4    x.min=0.0  x.max=12.0 y.min=0.000  y.max=0.150
+region num=5  material=InGaAs   x.comp=0.47 x.min=12.0 x.max=15.0 y.min=0.000 y.max=0.150 accept=1.0e19
+region num=6  material=Si3N4    x.min=15.0 x.max=30.0 y.min=0.000  y.max=0.150
+region num=7  material=InP      x.min=0.0  x.max=15.0 y.min=0.150  y.max=0.650 accept=2.0e18
+region num=8  material=InGaAs   x.comp=0.47 x.min=0.0 x.max=15.0 y.min=0.650  y.max=0.7575 accept=2.0e18
+region num=9  material=InGaAs   x.comp=0.47 x.min=0.0 x.max=15.0 y.min=0.7575 y.max=0.8650 accept=1.0e18
+region num=10 material=InGaAs   x.comp=0.47 x.min=0.0 x.max=15.0 y.min=0.8650 y.max=0.9725 accept=4.0e17
+region num=11 material=InGaAs   x.comp=0.47 x.min=0.0 x.max=15.0 y.min=0.9725 y.max=1.080  accept=1.0e17
+region num=12 material=InGaAs   x.comp=0.47 x.min=0.0 x.max=15.0 y.min=1.080  y.max=1.450  accept=1.0e15
+region num=13 material=InAlGaAs x.comp=0.12 y.comp=0.355 x.min=0.0 x.max=15.0 y.min=1.450 y.max=1.460 accept=1.0e15
+region num=14 material=InAlGaAs x.comp=0.24 y.comp=0.235 x.min=0.0 x.max=15.0 y.min=1.460 y.max=1.470 accept=1.0e15
+region num=15 material=InAlGaAs x.comp=0.36 y.comp=0.115 x.min=0.0 x.max=15.0 y.min=1.470 y.max=1.480 accept=1.0e15
+region num=16 material=InAlAs   x.comp=0.48 x.min=0.0 x.max=15.0 y.min=1.480 y.max=1.510 accept=5.0e17
+region num=17 material=InAlAs   x.comp=0.48 x.min=0.0 x.max=15.0 y.min=1.510 y.max=1.540 accept=1.0e15
+region num=18 material=Si3N4    x.min=15.0 x.max=30.0 y.min=0.150 y.max=1.540
+region num=19 material=InAlAs   x.comp=0.48 x.min=0.0 x.max=22.5 y.min=1.540 y.max=1.570 accept=1.0e15
+region num=20 material=InAlAs   x.comp=0.48 x.min=0.0 x.max=22.5 y.min=1.570 y.max=1.600 accept=1.35e18
+region num=21 material=InAlAs   x.comp=0.48 x.min=0.0 x.max=22.5 y.min=1.600 y.max=1.688 donor=1.0e15
+region num=22 material=InAlAs   x.comp=0.48 x.min=0.0 x.max=22.5 y.min=1.688 y.max=1.888 donor=2.0e18
+region num=23 material=InP      x.min=0.0 x.max=22.5 y.min=1.888 y.max=1.950 donor=5.0e18
+region num=24 material=Si3N4    x.min=22.5 x.max=30.0 y.min=1.540 y.max=1.950
+region num=25 material=InP      x.min=0.0 x.max=30.0 y.min=1.950 y.max=2.888 donor=5.0e18
+
+electrode name=anode   x.min=12.0 x.max=15.0 y.min=-0.170 y.max=0.000
+electrode name=cathode bottom
+
+material material=Aluminum real.index=1.0 imag.index=10.0
+material material=Si3N4    permittivity=7.0 real.index=1.95 imag.index=0.0
+material material=InP      eg300=1.344 affinity=4.237 permittivity=12.6 mun=3000 mup=150 vsatn=1.0e7 vsatp=4.5e6 taun0=2.0e-8 taup0=2.0e-8 real.index=3.20 imag.index=0.0
+material material=InGaAs   eg300=0.740 affinity=4.500 permittivity=13.9 mun=8000 mup=300 vsatn=8.0e6 vsatp=4.8e6 taun0=1.0e-7 taup0=1.0e-7 augn=3.0e-29 augp=3.0e-29 real.index=3.55 imag.index=0.123 bbt.a_kane=2.0e20 bbt.b_kane=1.5e7
+material region=5          mun=1000 mup=150
+material region=8          mun=2000 mup=200
+material region=9          mun=2500 mup=220
+material region=10         mun=3500 mup=250
+material region=11         mun=4500 mup=280
+material region=13         eg300=0.92 affinity=4.37 permittivity=13.55 mun=5000 mup=240 vsatn=7.8e6 vsatp=4.7e6 real.index=3.47 imag.index=0.0
+material region=14         eg300=1.10 affinity=4.24 permittivity=13.20 mun=3500 mup=190 vsatn=7.5e6 vsatp=4.6e6 real.index=3.39 imag.index=0.0
+material region=15         eg300=1.28 affinity=4.11 permittivity=12.85 mun=2200 mup=150 vsatn=7.2e6 vsatp=4.5e6 real.index=3.31 imag.index=0.0
+material material=InAlAs   eg300=1.450 affinity=3.980 permittivity=12.5 mun=1500 mup=120 vsatn=7.0e6 vsatp=4.5e6 taun0=2.0e-8 taup0=2.0e-8 augn=1.0e-30 augp=1.0e-30 real.index=3.24 imag.index=0.0 bbt.a_kane=3.0e20 bbt.b_kane=2.6e7
+
+interface s.n=2.0e4 s.p=2.0e4 x.min=14.9 x.max=23.0 y.min=0.0 y.max=1.95
+
+beam num=1 x.origin=0.0 y.origin=-1.0 angle=90 wavelength=1.31 min.window=0.0 max.window=12.0 rays=121
+
+models ni.fermi bgn fldmob evsatmod=0 srh auger trap.tunnel bbt.kane print
+impact material=InAlAs selb an1=6.96e6 an2=6.96e6 bn1=3.78e6 bn2=3.78e6 \
+                            ap1=1.74e6 ap2=1.74e6 bp1=3.78e6 bp2=3.78e6 \
+                            egran=0.0 betan=1.0 betap=1.0
+
+output band.param con.band val.band qfn qfp e.field ex.field ey.field \
+       e.mobility h.mobility e.velocity h.velocity charge photogen opt.intens \
+       recomb u.srh u.auger u.bbt u.trap impact
+
+method newton trap maxtraps=12 climit=1.0e-4 clim.dd=1.0e5 itlimit=40
+
+solve init
+solve b1=0.05
+solve b1=0.5
+solve b1=4.42097
+solve b1=11.0524
+
+log outf=A_photo_50uW.log
+solve vanode=-1.0  vstep=-1.0  vfinal=-7.0  name=anode
+solve vanode=-7.5  vstep=-0.5  vfinal=-11.0 name=anode
+solve vanode=-12.0 vstep=-1.0  vfinal=-21.0 name=anode
+solve vanode=-21.5 vstep=-0.5  vfinal=-23.0 name=anode
+solve vanode=-23.2 vstep=-0.2  vfinal=-24.6 name=anode
+log off
+
+quit
