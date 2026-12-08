@@ -15,3 +15,6 @@ slides/previews/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Clean zip delivery bundle (assembled copy, not tracked in Git)
+InGaAs_InAlAs_APD_项目交付包/
